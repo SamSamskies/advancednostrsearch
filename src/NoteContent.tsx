@@ -18,9 +18,6 @@ import {
 import { isSafeHttpUrl, type Kind0Profile } from "./identity";
 import type { OpenInKind } from "./nostr-clients";
 
-const wavlakeRegex =
-  /(https?:\/\/(?:player\.|www\.)?wavlake\.com\/(?!top|new|artists|account|activity|login|preferences|feed|profile|shows)(?:(?:track|album)\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z-]+))/gi;
-
 /** NIP-30 shortcodes: `:name:` with alphanumeric, hyphen, or underscore. */
 const customEmojiRegex = /(:[A-Za-z0-9_-]+:)/g;
 const SHORTCODE = /^[A-Za-z0-9_-]+$/;
@@ -143,23 +140,6 @@ export const NoteContent = ({
             >
               {label}
             </a>
-          );
-        }
-
-        if (/^https?:\/\//i.test(part) && part.match(wavlakeRegex)) {
-          const convertedUrl = part.replace(
-            /(?:player\.|www\.)?wavlake\.com/,
-            "embed.wavlake.com"
-          );
-
-          return (
-            <iframe
-              key={index}
-              className="note-embed"
-              src={convertedUrl}
-              loading="lazy"
-              title="WavLake Embed"
-            />
           );
         }
 

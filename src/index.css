@@ -768,18 +768,12 @@ summary:focus-visible {
 }
 
 .note-image,
-.note-video,
-.note-embed {
+.note-video {
   display: block;
   width: 100%;
   max-width: 100%;
   margin: 0.65rem 0;
   border-radius: 12px;
-}
-
-.note-embed {
-  height: 380px;
-  border: 0;
 }
 
 .note-menu {
