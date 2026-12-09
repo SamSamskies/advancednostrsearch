@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isSafeHttpUrl } from "./identity";
 
 export type LinkPreviewData = {
   url: string;
@@ -27,10 +28,18 @@ function loadPreview(url: string): Promise<LinkPreviewData | null> {
       const title = typeof data.title === "string" ? data.title : null;
       const description =
         typeof data.description === "string" ? data.description : null;
-      const image = typeof data.image === "string" ? data.image : null;
+      const image =
+        typeof data.image === "string" && isSafeHttpUrl(data.image)
+          ? data.image
+          : null;
       const domain = typeof data.domain === "string" ? data.domain : null;
-      const finalUrl = typeof data.url === "string" ? data.url : url;
-      if (!title && !description && !image) return null;
+      const safeDataUrl =
+        typeof data.url === "string" && isSafeHttpUrl(data.url)
+          ? data.url
+          : null;
+      const fallbackUrl = isSafeHttpUrl(url) ? url : null;
+      const finalUrl = safeDataUrl ?? fallbackUrl;
+      if (!finalUrl || (!title && !description && !image)) return null;
       return { url: finalUrl, title, description, image, domain };
     })
     .catch(() => null)
@@ -91,6 +100,7 @@ export function LinkPreview({
   }, [url]);
 
   if (status.kind === "fallback") {
+    if (!isSafeHttpUrl(url)) return <>{label}</>;
     return (
       <a href={url} target="_blank" rel="noreferrer">
         {label}
@@ -112,20 +122,29 @@ export function LinkPreview({
   }
 
   const { data } = status;
-  const domain = data.domain || new URL(url).hostname;
-  const showImage = Boolean(data.image) && !imageFailed;
+  let domain = data.domain;
+  if (!domain) {
+    try {
+      domain = new URL(data.url).hostname;
+    } catch {
+      domain = "";
+    }
+  }
+  const safeImage = data.image && isSafeHttpUrl(data.image) ? data.image : null;
+  const showImage = Boolean(safeImage) && !imageFailed;
+  const href = isSafeHttpUrl(data.url) ? data.url : undefined;
 
   return (
     <a
       className="note-link-preview"
-      href={data.url || url}
+      href={href}
       target="_blank"
       rel="noreferrer"
     >
       {showImage ? (
         <img
           className="note-link-preview-thumb"
-          src={data.image!}
+          src={safeImage!}
           alt=""
           loading="lazy"
           decoding="async"
